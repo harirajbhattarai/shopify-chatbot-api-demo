@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check scripts
+        run: |
+          node --check server.mjs
+          node --check chat.mjs
+          node --check scripts/embed-documents.mjs
+
+      - name: Check for tracked secret files
+        run: |
+          tracked_secrets=$(git ls-files | grep -E '(^|/)\.env(\.|$)|\.key$|\.pem$' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$tracked_secrets" ]; then
+            echo "Error: Tracked secret or environment files detected:"
+            echo "$tracked_secrets"
+            exit 1
+          fi

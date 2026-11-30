@@ -1,0 +1,10 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies & OS files
+node_modules/
+.DS_Store
